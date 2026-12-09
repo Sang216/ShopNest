@@ -27,6 +27,7 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
                                              State state,
                                              Pageable pageable);
 
+    @EntityGraph(attributePaths = "category")
     List<Product> findAllByState(State state);
 
     @EntityGraph(attributePaths = "category")  // solves N+1 Problem

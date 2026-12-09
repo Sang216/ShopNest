@@ -40,13 +40,13 @@ public class StorageProductService implements IProductService {
     @Override
     public Product getProductById(UUID id) {
         log.info("Reading from DB.. ");
-        return productRepository.findById(id)
+        return productRepository.findByIdAndState(id, State.ACTIVE)
                 .orElse(null);
     }
 
     @Override
     public List<Product> getAllProducts() {
-        return productRepository.findAll();
+        return productRepository.findAllByState(State.ACTIVE);
     }
 
     @Override
