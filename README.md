@@ -74,3 +74,19 @@ All mutating endpoints require a Bearer token validated via the auth service (`{
 ```
 
 Only test: `ProductCatalogApplicationTests.contextLoads` (full Spring context). Requires a running MySQL instance and the env vars above.
+
+## Local import and authentication check
+
+With Python 3, Java, and MySQL 8 (`mysqld`) on PATH, package both sibling projects and run the check explicitly from ShopNest in PowerShell.
+
+```powershell
+.\mvnw.cmd clean compile package -DskipTests
+Push-Location ..\UserAuthService
+.\mvnw.cmd clean compile package -DskipTests
+Pop-Location
+python tools/check_import.py
+```
+
+The script starts temporary MySQL and both services on loopback ports. It uses a local two-product supplier fixture. Set `$env:SHOPNEST_RUN_UNIT_TESTS='1'` to also run ShopNest Maven tests on a separate temporary schema.
+
+Verified on December 15, 2026. JWKS returned HTTP 200 with an RSA signing key. Anonymous import returned 401 and the catalog was empty. With a newly registered USER token, POST `/internal/products/import` returned HTTP 200 with body `Imported 2 products`. GET `/products` returned HTTP 200 with Cedar bowl and Glass cup, distinct UUIDs, and matching names, prices, descriptions, category names, and image URLs.
