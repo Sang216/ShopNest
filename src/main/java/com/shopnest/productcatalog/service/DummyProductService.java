@@ -61,6 +61,11 @@ public class DummyProductService implements IProductService {
     }
 
     @Override
+    public Product replaceProduct(Product input, UUID id) {
+        return null;
+    }
+
+    @Override
     public Page<Product> getProductsInPriceRange(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable) {
         return null;
     }

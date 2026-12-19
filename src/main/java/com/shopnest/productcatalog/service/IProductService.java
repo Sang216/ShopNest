@@ -23,5 +23,7 @@ public interface IProductService {
 
     Product patch(UUID id, ProductDto dto);
 
+    Product replaceProduct(Product input, UUID id);
+
     Page<Product> getProductsInPriceRange(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable);
 }

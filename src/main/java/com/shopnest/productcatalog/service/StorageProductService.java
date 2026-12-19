@@ -9,10 +9,12 @@ import com.shopnest.productcatalog.model.enums.State;
 import com.shopnest.productcatalog.repository.CategoryRepository;
 import com.shopnest.productcatalog.repository.ProductRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -60,6 +62,10 @@ public class StorageProductService implements IProductService {
         return productRepository.save(product);
     }
 
+    // PATCH: only the fields present in the request body change. The generated id and createdAt never change.
+    @Override
+    @Transactional
+    @CacheEvict(cacheNames = "product", key = "#id")
     public Product update(UUID id, ProductDto dto) {
 
         Product product = productRepository.findByIdAndState(id, State.ACTIVE).orElse(null);
@@ -80,6 +86,9 @@ public class StorageProductService implements IProductService {
         return product;
     }
 
+    @Override
+    @Transactional
+    @CacheEvict(cacheNames = "product", key = "#id")
     public Product patch(UUID id, ProductDto dto) {
 
         Product product = productRepository.findByIdAndState(id, State.ACTIVE).orElse(null);
@@ -130,6 +139,8 @@ public class StorageProductService implements IProductService {
     }
 
     @Override
+    @Transactional
+    @CacheEvict(cacheNames = "product", key = "#id")
     public boolean deleteProductById(UUID id) {
         Product product = productRepository.findByIdAndState(id, State.ACTIVE).orElse(null);
         if(product==null) return false;
@@ -154,4 +165,21 @@ public class StorageProductService implements IProductService {
         category.setState(State.ACTIVE);
         return categoryRepository.save(category);
     }
+
+    @Override
+    @Transactional
+    @CacheEvict(cacheNames = "product", key = "#id")
+    public Product replaceProduct(Product input, UUID id) {
+        Optional<Product> optionalProduct = productRepository.findByIdAndState(id, State.ACTIVE);
+        if (optionalProduct.isEmpty()) {
+            return null;
+        }
+
+        input.setId(id);
+        input.setCategory(findOrCreateCategory(input.getCategory()));
+        input.setCreatedAt(optionalProduct.get().getCreatedAt());
+        input.setLastUpdatedAt(new Date());
+        return productRepository.save(input);
+    }
+
 }

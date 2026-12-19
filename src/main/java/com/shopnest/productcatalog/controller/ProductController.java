@@ -6,6 +6,7 @@ import com.shopnest.productcatalog.mappers.ProductMapper;
 import com.shopnest.productcatalog.model.Product;
 import com.shopnest.productcatalog.service.IProductService;
 import com.shopnest.productcatalog.service.PitchNotifyService;
+import com.shopnest.productcatalog.service.ProductReader;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
@@ -25,13 +26,16 @@ public class ProductController {
     private final IProductService productService;
     private final PitchNotifyService pitchNotifyService;
     private final ProductMapper productMapper;
+    private final ProductReader productReader;
 
     public ProductController(IProductService productService,
                              PitchNotifyService pitchNotifyService,
-                             ProductMapper productMapper) {
+                             ProductMapper productMapper,
+                             ProductReader productReader) {
         this.productService = productService;
         this.pitchNotifyService = pitchNotifyService;
         this.productMapper = productMapper;
+        this.productReader = productReader;
     }
 
     @GetMapping
@@ -45,12 +49,16 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    ResponseEntity<ProductDto> getProductById(@PathVariable("id") UUID id) {
-        Product product = productService.getProductById(id);
+    ResponseEntity<ProductDto> getProductById(
+            @PathVariable("id") UUID id
+    ) {
+        ProductDto product = productReader.read(id);
+
         if (product == null) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            return ResponseEntity.notFound().build();
         }
-        return new ResponseEntity<>(productMapper.toDto(product), HttpStatus.OK);
+
+        return ResponseEntity.ok(product);
     }
 
     @GetMapping("{id}/pitch")
